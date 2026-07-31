@@ -1,15 +1,24 @@
 // Cinematic intro animations
+let heartAnimationFrameId = null;
+let heartsAnimationActive = false;
+
 window.addEventListener('load', () => {
   document.body.classList.add('loaded');
-  createInitialParticles();
-  startFallingHearts();
+  const isMobile = window.matchMedia('(max-width: 768px)').matches;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  createInitialParticles(isMobile, prefersReducedMotion);
+  startFallingHearts(isMobile, prefersReducedMotion);
 });
 
 // Create initial floating particles (fewer on mobile)
-function createInitialParticles() {
+function createInitialParticles(isMobile, prefersReducedMotion) {
   const container = document.querySelector('.particle-container');
-  const isMobile = window.innerWidth <= 768;
-  const particleCount = isMobile ? 8 : 15;
+  if (!container || prefersReducedMotion) {
+    return;
+  }
+
+  const particleCount = isMobile ? 4 : 15;
   
   for (let i = 0; i < particleCount; i++) {
     const particle = document.createElement('div');
@@ -25,18 +34,24 @@ function createInitialParticles() {
 // Cursor tracking effect (throttled on mobile)
 let lastSparkleTime = 0;
 const sparkleThrottle = 50; // ms between sparkles on mobile
+const isFinePointer = window.matchMedia('(pointer: fine)').matches;
 
-document.addEventListener('mousemove', (e) => {
-  const x = e.clientX;
-  const y = e.clientY;
-  createCursorEffect(x, y);
-});
+if (isFinePointer) {
+  document.addEventListener('mousemove', (e) => {
+    const x = e.clientX;
+    const y = e.clientY;
+    createCursorEffect(x, y, false);
+  }, { passive: true });
+}
 
-function createCursorEffect(x, y) {
+function createCursorEffect(x, y, isTouchInput = false) {
   const now = Date.now();
-  const isMobile = window.innerWidth <= 768;
+  const isMobile = window.matchMedia('(max-width: 768px)').matches;
   
-  if (isMobile && now - lastSparkleTime < sparkleThrottle) {
+  if ((isMobile || isTouchInput) && now - lastSparkleTime < sparkleThrottle) {
+    return;
+  }
+  if (isMobile && isTouchInput) {
     return;
   }
   
@@ -53,17 +68,27 @@ function createCursorEffect(x, y) {
 }
 
 // Falling hearts with canvas (optimized for mobile)
-function startFallingHearts() {
+function startFallingHearts(isMobile, prefersReducedMotion) {
   const canvas = document.getElementById('heart-canvas');
   const ctx = canvas.getContext('2d');
   
+  if (prefersReducedMotion) {
+    canvas.classList.add('motion-disabled');
+    return;
+  }
+
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 
   const hearts = [];
-  const isMobile = window.innerWidth <= 768;
-  const maxHearts = isMobile ? 25 : 40;
-  const spawnRate = isMobile ? 0.08 : 0.15;
+  const maxHearts = isMobile ? 10 : 40;
+  const spawnRate = isMobile ? 0.02 : 0.15;
+  heartsAnimationActive = true;
+
+  if (heartAnimationFrameId !== null) {
+    cancelAnimationFrame(heartAnimationFrameId);
+    heartAnimationFrameId = null;
+  }
 
   class Heart {
     constructor() {
@@ -99,6 +124,11 @@ function startFallingHearts() {
   }
 
   function animate() {
+    if (!heartsAnimationActive) {
+      heartAnimationFrameId = null;
+      return;
+    }
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     if (hearts.length < maxHearts && Math.random() < spawnRate) {
@@ -114,29 +144,49 @@ function startFallingHearts() {
       }
     }
 
-    requestAnimationFrame(animate);
+    heartAnimationFrameId = requestAnimationFrame(animate);
   }
 
   animate();
 
-  window.addEventListener('resize', () => {
+  const resizeCanvas = throttle(() => {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-  });
+  }, 150);
+
+  window.addEventListener('resize', resizeCanvas, { passive: true });
 }
+
+document.addEventListener('visibilitychange', () => {
+  const canvas = document.getElementById('heart-canvas');
+
+  if (document.hidden) {
+    heartsAnimationActive = false;
+    if (heartAnimationFrameId !== null) {
+      cancelAnimationFrame(heartAnimationFrameId);
+      heartAnimationFrameId = null;
+    }
+    return;
+  }
+
+  if (canvas && canvas.getContext && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const isMobile = window.matchMedia('(max-width: 768px)').matches;
+    startFallingHearts(isMobile, false);
+  }
+});
 
 // Touch effect for mobile (tap creates hearts)
 document.addEventListener('touchstart', (e) => {
   const touch = e.touches[0];
-  createCursorEffect(touch.clientX, touch.clientY);
-});
+  createCursorEffect(touch.clientX, touch.clientY, true);
+}, { passive: true });
 
 document.addEventListener('touchmove', (e) => {
-  if (Math.random() < 0.15) {
+  if (Math.random() < 0.05) {
     const touch = e.touches[0];
-    createCursorEffect(touch.clientX, touch.clientY);
+    createCursorEffect(touch.clientX, touch.clientY, true);
   }
-});
+}, { passive: true });
 
 // Throttle helper function
 function throttle(func, delay) {
@@ -186,8 +236,8 @@ function initMemoryPhoto() {
 
 function createMemoryHearts() {
   const modal = document.getElementById('memory-modal');
-  const isMobile = window.innerWidth <= 768;
-  const heartCount = isMobile ? 8 : 15;
+  const isMobile = window.matchMedia('(max-width: 768px)').matches;
+  const heartCount = isMobile ? 4 : 15;
   
   for (let i = 0; i < heartCount; i++) {
     setTimeout(() => {
@@ -201,12 +251,12 @@ function createMemoryHearts() {
       heart.style.left = startX + 'px';
       heart.style.top = startY + 'px';
       heart.style.color = ['#ff8fb1', '#ff6b9d', '#ff1493', '#ff69b4'][Math.floor(Math.random() * 4)];
-      heart.style.setProperty('--offset', (Math.random() - 0.5) * 150 + 'px');
+      heart.style.setProperty('--offset', (Math.random() - 0.5) * (isMobile ? 80 : 150) + 'px');
       
       modal.appendChild(heart);
       
-      setTimeout(() => heart.remove(), 2000);
-    }, i * 100);
+      setTimeout(() => heart.remove(), isMobile ? 1400 : 2000);
+    }, i * (isMobile ? 80 : 100));
   }
 }
 
@@ -223,10 +273,15 @@ function initChapterTimeline() {
   const backToGiftBtnTimeline = document.querySelector('.back-to-gift-btn');
   const backToGiftBtnLove = document.querySelector('.back-to-gift-btn-love');
   const nextChapterBtn = document.querySelector('.next-chapter-btn');
+  const nextMoodBtn = document.querySelector('.next-mood-btn');
+  const backToGiftBtnMood = document.querySelector('.back-to-gift-btn-mood');
   const chapterTimeline = document.getElementById('chapter-timeline');
   const thingsILove = document.getElementById('things-i-love');
+  const moodPage = document.getElementById('mood-page');
   const heroSection = document.querySelector('.hero');
   const expandBtns = document.querySelectorAll('.expand-btn');
+  const moodTabs = document.querySelectorAll('.mood-tab');
+  const moodPanels = document.querySelectorAll('.mood-panel');
   
   if (!enterGiftBtn) return;
   
@@ -243,6 +298,16 @@ function initChapterTimeline() {
     nextChapterBtn.addEventListener('click', () => {
       chapterTimeline.classList.remove('active');
       thingsILove.classList.add('active');
+      moodPage.classList.remove('active');
+      window.scrollTo(0, 0);
+    });
+  }
+
+  // Next mood chapter - show mood notes
+  if (nextMoodBtn) {
+    nextMoodBtn.addEventListener('click', () => {
+      thingsILove.classList.remove('active');
+      moodPage.classList.add('active');
       window.scrollTo(0, 0);
     });
   }
@@ -252,6 +317,7 @@ function initChapterTimeline() {
     backToGiftBtnTimeline.addEventListener('click', () => {
       chapterTimeline.classList.remove('active');
       thingsILove.classList.remove('active');
+      moodPage.classList.remove('active');
       heroSection.style.display = 'block';
       window.scrollTo(0, 0);
     });
@@ -262,10 +328,37 @@ function initChapterTimeline() {
     backToGiftBtnLove.addEventListener('click', () => {
       thingsILove.classList.remove('active');
       chapterTimeline.classList.remove('active');
+      moodPage.classList.remove('active');
       heroSection.style.display = 'block';
       window.scrollTo(0, 0);
     });
   }
+
+  if (backToGiftBtnMood) {
+    backToGiftBtnMood.addEventListener('click', () => {
+      moodPage.classList.remove('active');
+      thingsILove.classList.remove('active');
+      chapterTimeline.classList.remove('active');
+      heroSection.style.display = 'block';
+      window.scrollTo(0, 0);
+    });
+  }
+
+  function setMood(mood) {
+    moodTabs.forEach((tab) => {
+      const isActive = tab.dataset.mood === mood;
+      tab.classList.toggle('active', isActive);
+      tab.setAttribute('aria-selected', String(isActive));
+    });
+
+    moodPanels.forEach((panel) => {
+      panel.classList.toggle('active', panel.dataset.moodPanel === mood);
+    });
+  }
+
+  moodTabs.forEach((tab) => {
+    tab.addEventListener('click', () => setMood(tab.dataset.mood));
+  });
   
   // Expand/collapse event details
   expandBtns.forEach(btn => {

@@ -263,6 +263,7 @@ body.loaded {
   animation: contentFadeIn 1.2s ease-out 0.8s forwards;
   opacity: 0;
   z-index: 15;
+  contain: layout paint style;
 }
 
 .sparkles {
@@ -435,6 +436,7 @@ footer {
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   position: relative;
   animation: letterSlide 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s backwards;
+  contain: layout paint style;
 }
 
 .memory-photo-expanded {
@@ -559,10 +561,170 @@ footer {
   position: relative;
   z-index: 20;
   animation: fadeInBackground 1s ease-out forwards;
+  contain: layout paint style;
 }
 
 .chapter-timeline.active {
   display: block;
+}
+
+.mood-page {
+  display: none;
+  min-height: 100vh;
+  width: 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 228, 236, 0.92)), var(--bg);
+  padding: 3rem 2rem;
+  position: relative;
+  z-index: 20;
+  animation: fadeInBackground 1s ease-out forwards;
+  contain: layout paint style;
+}
+
+.mood-page.active {
+  display: block;
+}
+
+.mood-container {
+  max-width: 780px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.mood-title {
+  text-align: center;
+  font-size: clamp(2rem, 5vw, 3rem);
+  color: var(--text);
+  margin-bottom: 0.5rem;
+  animation: titleFadeIn 1s ease-out forwards;
+}
+
+.mood-subtitle {
+  text-align: center;
+  font-style: italic;
+  color: var(--accent);
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+  animation: contentFadeIn 0.8s ease-out 0.3s backwards;
+}
+
+.mood-navigation {
+  margin-top: 2rem;
+}
+
+.next-mood-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem 2rem;
+  background: linear-gradient(135deg, #ff6b9d 0%, #ff8fb1 100%);
+  color: white;
+  border: none;
+  border-radius: 25px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  animation: contentFadeIn 0.8s ease-out forwards;
+  animation-delay: 0.6s;
+}
+
+.next-mood-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(255, 20, 147, 0.28);
+}
+
+.mood-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.mood-tab {
+  padding: 0.85rem 1.1rem;
+  border: 1px solid rgba(255, 141, 177, 0.35);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--text);
+  border-radius: 999px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.mood-tab:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 20, 147, 0.35);
+  box-shadow: 0 10px 20px rgba(255, 141, 177, 0.12);
+}
+
+.mood-tab.active {
+  background: linear-gradient(135deg, #ff8fb1 0%, #ff6b9d 100%);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 10px 24px rgba(255, 141, 177, 0.24);
+}
+
+.mood-panels {
+  display: grid;
+  gap: 1rem;
+}
+
+.mood-panel {
+  display: none;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 141, 177, 0.22);
+  border-radius: 24px;
+  padding: 1.6rem;
+  box-shadow: 0 8px 28px rgba(255, 141, 177, 0.1);
+  backdrop-filter: blur(8px);
+  animation: contentFadeIn 0.5s ease-out;
+  content-visibility: auto;
+  contain-intrinsic-size: 180px;
+}
+
+.mood-panel.active {
+  display: block;
+}
+
+.mood-panel h3 {
+  color: var(--text);
+  font-size: 1.2rem;
+  margin-bottom: 0.75rem;
+}
+
+.mood-panel p {
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.back-to-gift-btn-mood {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 300px;
+  margin: 2.5rem auto 0;
+  padding: 1rem;
+  background: linear-gradient(135deg, #ff8fb1 0%, #ff6b9d 100%);
+  color: white;
+  border: none;
+  border-radius: 25px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.back-to-gift-btn-mood:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(255, 141, 177, 0.3);
 }
 
 .timeline-container {
@@ -609,6 +771,8 @@ footer {
   margin-bottom: 3rem;
   opacity: 0;
   animation: contentFadeIn 0.8s ease-out forwards;
+  content-visibility: auto;
+  contain-intrinsic-size: 380px;
 }
 
 .timeline-event:nth-child(1) { animation-delay: 0.5s; }
@@ -643,6 +807,8 @@ footer {
   border-radius: 16px;
   box-shadow: 0 4px 15px rgba(255, 141, 177, 0.08);
   transition: all 0.3s ease;
+  content-visibility: auto;
+  contain-intrinsic-size: 280px;
 }
 
 .timeline-event:nth-child(odd) .timeline-content {
@@ -802,10 +968,20 @@ footer {
     padding: 0.8rem 1.5rem;
     font-size: 0.95rem;
   }
+
+  .next-mood-btn {
+    padding: 0.8rem 1.5rem;
+    font-size: 0.95rem;
+  }
 }
 
 @media (max-width: 480px) {
   .next-chapter-btn {
+    padding: 0.7rem 1.2rem;
+    font-size: 0.85rem;
+  }
+
+  .next-mood-btn {
     padding: 0.7rem 1.2rem;
     font-size: 0.85rem;
   }
@@ -828,6 +1004,60 @@ footer {
   
   .chapter-subtitle {
     font-size: 1rem;
+  }
+
+  .mood-subtitle {
+    font-size: 1rem;
+  }
+
+  .mood-selector {
+    gap: 0.55rem;
+  }
+
+  .mood-tab {
+    font-size: 0.9rem;
+    padding: 0.75rem 0.95rem;
+  }
+
+  .mood-panel {
+    padding: 1.35rem;
+  }
+
+  .glow {
+    filter: blur(40px);
+    opacity: 0.22;
+  }
+
+  .glow-1,
+  .glow-2,
+  .glow-3 {
+    animation-duration: 28s;
+  }
+
+  .particle-container {
+    display: none;
+  }
+
+  .particle {
+    display: none;
+  }
+
+  .cursor-sparkle {
+    display: none;
+  }
+
+  #heart-canvas {
+    opacity: 0.75;
+  }
+
+  .card,
+  .timeline-content,
+  .memory-modal-content,
+  .mood-panel,
+  .mood-tab,
+  .mood-page,
+  .chapter-timeline {
+    backdrop-filter: none;
   }
 }
 
@@ -865,6 +1095,51 @@ footer {
   
   .memory-letter p {
     margin: 0.8rem 0;
+  }
+
+  .mood-page {
+    padding: 2rem 1rem;
+  }
+
+  .mood-panel h3 {
+    font-size: 1.1rem;
+  }
+
+  .mood-panel p {
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+
+  .back-to-gift-btn-mood {
+    font-size: 0.9rem;
+  }
+
+  .glow-1,
+  .glow-2,
+  .glow-3 {
+    display: none;
+  }
+
+  #heart-canvas {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .particle-container,
+  .cursor-sparkle {
+    display: none !important;
+  }
+
+  #heart-canvas {
+    display: none !important;
   }
 }
 
@@ -992,6 +1267,7 @@ footer {
   padding: 3rem 2rem;
   z-index: 20;
   animation: fadeInBackground 1s ease-out forwards;
+  contain: layout paint style;
 }
 
 .things-i-love.active {
@@ -1043,6 +1319,8 @@ footer {
   font-weight: 500;
   position: relative;
   overflow: hidden;
+  content-visibility: auto;
+  contain-intrinsic-size: 120px;
 }
 
 .love-card::before {
@@ -1078,6 +1356,8 @@ footer {
   font-weight: 600;
   margin: 2rem auto 0;
   display: block;
+  content-visibility: auto;
+  contain-intrinsic-size: 120px;
   transition: all 0.3s ease;
 }
 
